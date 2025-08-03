@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victory eSports - Dominate the Arena</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0a0a15;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .cyber-text {
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 10px rgba(138, 43, 226, 0.7), 
+                         0 0 20px rgba(138, 43, 226, 0.5);
+        }
+        
+        .glow-button {
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.7);
+            overflow: hidden; /* For radial pulse */
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(138, 43, 226, 0.9), 
+                        0 0 35px rgba(138, 43, 226, 0.5);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .glow-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 0, 255, 0.3); /* Pinkish purple for radial glow */
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: width 0.4s ease-out, height 0.4s ease-out, opacity 0.4s ease-out;
+            z-index: -1;
+        }
+
+        .glow-button:hover::before {
+            width: 200%;
+            height: 200%;
+            opacity: 1;
+        }
+
+        #hero-canvas, #login-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        /* Glitch text effect */
+        .glitch-text {
+            animation: glitch 2.5s infinite linear alternate-reverse;
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 #00ffff;
+            clip: rect(85px, 450px, 100px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(36px, 9999px, 91px, 0); }
+            10% { clip: rect(48px, 9999px, 49px, 0); }
+            20% { clip: rect(79px, 9999px, 53px, 0); }
+            30% { clip: rect(98px, 9999px, 75px, 0); }
+            40% { clip: rect(70px, 9999px, 19px, 0); }
+            50% { clip: rect(33px, 9999px, 100px, 0); }
+            60% { clip: rect(50px, 9999px, 51px, 0); }
+            70% { clip: rect(61px, 9999px, 10px, 0); }
+            80% { clip: rect(100px, 9999px, 60px, 0); }
+            90% { clip: rect(20px, 9999px, 50px, 0); }
+            100% { clip: rect(36px, 9999px, 91px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(45px, 9999px, 86px, 0); }
+            15% { clip: rect(100px, 9999px, 75px, 0); }
+            30% { clip: rect(33px, 9999px, 46px, 0); }
+            45% { clip: rect(90px, 9999px, 53px, 0); }
+            60% { clip: rect(77px, 9999px, 20px, 0); }
+            75% { clip: rect(80px, 9999px, 90px, 0); }
+            90% { clip: rect(10px, 9999px, 30px, 0); }
+            100% { clip: rect(45px, 9999px, 86px, 0); }
+        }
+
+        /* Input field styles for login page */
+        .cyber-input {
+            background-color: rgba(30, 0, 50, 0.6); /* Darker, semi-transparent background */
+            border: 1px solid rgba(138, 43, 226, 0.5);
+            color: #ffffff;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cyber-input:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.7);
+            background-color: rgba(30, 0, 50, 0.8); /* Slightly less transparent on focus */
+        }
+
+        .cyber-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .cyber-checkbox {
+            appearance: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid #8a2be2;
+            border-radius: 0.25rem;
+            background-color: rgba(138, 43, 226, 0.2);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cyber-checkbox:checked {
+            background-color: #8a2be2;
+            border-color: #8a2be2;
+        }
+
+        .cyber-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0.5rem;
+            height: 0.9rem;
+            border: solid white;
+            border-width: 0 3px 3px 0;
+            transform: translate(-50%, -60%) rotate(45deg);
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <section id="hero-section" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <canvas id="hero-canvas"></canvas>
+        
+        <div class="container mx-auto px-6 z-10 text-center">
+            <div id="logo-container" class="mb-12 opacity-0">
+                <svg width="300" height="100" viewBox="0 0 300 100" class="mx-auto">
+                    <path id="logo-path" fill="none" stroke="url(#logo-gradient)" stroke-width="2" stroke-dasharray="1000" stroke-dashoffset="1000" 
+                          d="M20,50 Q50,10 80,50 T140,50 T200,50 T260,50"/>
+                    <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#8a2be2" />
+                        <stop offset="100%" stop-color="#ff0000" />
+                    </linearGradient>
+                </svg>
+                <h1 class="cyber-text text-5xl md:text-7xl mt-4 tracking-wider">VICTORY eSPORTS</h1>
+            </div>
+            
+            <h2 class="text-xl md:text-3xl mb-12 font-light tracking-wider opacity-0 glitch-text" id="hero-subtitle" data-text="DOMINATE THE ARENA • JOIN THE LEGENDS">
+                DOMINATE THE ARENA • JOIN THE LEGENDS
+            </h2>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <button class="glow-button bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-8 rounded-full text-lg uppercase tracking-wider opacity-0" id="join-button">
+                    Join Now
+                </button>
+                <button class="glow-button bg-transparent border-2 border-purple-500 hover:bg-purple-900/30 text-white font-bold py-4 px-8 rounded-full text-lg uppercase tracking-wider opacity-0" id="tournaments-button">
+                    View Tournaments
+                </button>
+            </div>
+            
+            <div class="mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto opacity-0" id="counter-section">
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold cyber-text counter" data-target="12500">0</div>
+                    <div class="text-sm uppercase tracking-wider mt-2">Players Registered</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold cyber-text counter" data-target="320">0</div>
+                    <div class="text-sm uppercase tracking-wider mt-2">Tournaments Hosted</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold cyber-text counter" data-target="42">0</div>
+                    <div class="text-sm uppercase tracking-wider mt-2">Pro Teams</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-4xl md:text-5xl font-bold cyber-text counter" data-target="15">0</div>
+                    <div class="text-sm uppercase tracking-wider mt-2">Games Supported</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 opacity-0" id="scroll-indicator">
+            <div class="animate-bounce w-6 h-10 border-4 border-purple-500 rounded-full flex justify-center">
+                <div class="w-1 h-2 bg-purple-500 rounded-full mt-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="login-section" class="relative h-screen flex items-center justify-center overflow-hidden bg-gray-900/50 hidden">
+        <canvas id="login-canvas"></canvas>
+        <div class="container mx-auto px-6 z-10 text-center max-w-md bg-gray-900 bg-opacity-80 p-10 rounded-lg shadow-xl border border-purple-700 backdrop-filter backdrop-blur-sm">
+            <h2 class="cyber-text text-4xl mb-8">Login to Victory eSports</h2>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <input type="text" id="username" name="username" placeholder="Username or Email" class="w-full cyber-input" required>
+                </div>
+                <div>
+                    <input type="password" id="password" name="password" placeholder="Password" class="w-full cyber-input" required>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <label for="remember-me" class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="remember-me" class="cyber-checkbox">
+                        <span>Remember Me</span>
+                    </label>
+                    <a href="#" class="text-purple-400 hover:text-purple-300 transition duration-300">Forgot Password?</a>
+                </div>
+                <button type="submit" class="glow-button bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-full text-lg uppercase tracking-wider w-full">
+                    Login
+                </button>
+            </form>
+            <div class="mt-8">
+                <p class="text-gray-400 mb-4">Or login with:</p>
+                <div class="flex justify-center gap-4">
+                    <button class="glow-button bg-blue-700 hover:bg-blue-800 text-white p-3 rounded-full flex items-center justify-center w-12 h-12">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12.000 0C6.065 0 1 4.796 1 10.706c0 5.153 3.447 9.47 8.204 10.998.6.111.82-.266.82-.596 0-.293-.01-1.077-.016-1.996-3.344.72-4.043-1.61-4.043-1.61-.546-1.387-1.332-1.758-1.332-1.758-1.087-.745.084-.73.084-.73 1.205.086 1.838 1.236 1.838 1.236 1.07 1.84 2.805 1.31 3.49-.998.109-.776.419-1.303.762-1.604-2.665-.304-5.464-1.334-5.464-5.942 0-1.31.468-2.384 1.236-3.224-.124-.304-.537-1.524.118-3.176 0 0 1.006-.32 3.3.998.956-.266 1.986-.4 3.003-.404 1.016 0 2.047.138 3.003.404 2.29-1.318 3.296-.998 3.296-.998.655 1.652.242 2.872.118 3.176.77.84 1.236 1.914 1.236 3.224 0 4.62-2.802 5.632-5.474 5.934.426.368.818 1.096.818 2.215 0 1.604-.016 2.898-.016 3.28 0 .33.21.71.828.598C20.553 20.176 24 15.86 24 10.706 24 4.796 18.935 0 12.000 0z"/></svg>
+                    </button>
+                    <button class="glow-button bg-red-600 hover:bg-red-700 text-white p-3 rounded-full flex items-center justify-center w-12 h-12">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 17c-2.04 0-3.83-.93-5.06-2.35l2.09-2.09C9.28 15.6 10.5 16 12 16c1.5 0 2.72-.4 3.97-1.03l2.09 2.09c-1.23 1.42-3.02 2.34-5.06 2.34zM12 5c-1.93 0-3.5 1.57-3.5 3.5S10.07 12 12 12s3.5-1.57 3.5-3.5S13.93 5 12 5z"/></svg>
+                    </button>
+                    </div>
+            </div>
+            <p class="mt-8 text-gray-400">Don't have an account? <a href="#" class="text-purple-400 hover:text-purple-300 transition duration-300">Sign Up</a></p>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Three.js Background Animation for Hero Section ---
+        const heroCanvas = document.getElementById('hero-canvas');
+        const heroRenderer = new THREE.WebGLRenderer({ canvas: heroCanvas, alpha: true, antialias: true });
+        heroRenderer.setSize(window.innerWidth, window.innerHeight);
+        
+        const heroScene = new THREE.Scene();
+        const heroCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        heroCamera.position.z = 5;
+        
+        // Create a more complex particle system (e.g., with different sizes/colors or a custom shader)
+        const heroParticlesGeometry = new THREE.BufferGeometry();
+        const heroParticleCount = 2000; // Increased particle count
+        
+        const heroPosArray = new Float32Array(heroParticleCount * 3);
+        const heroColorArray = new Float32Array(heroParticleCount * 3);
+
+        for(let i = 0; i < heroParticleCount * 3; i += 3) {
+            heroPosArray[i] = (Math.random() - 0.5) * 12; // X
+            heroPosArray[i+1] = (Math.random() - 0.5) * 12; // Y
+            heroPosArray[i+2] = (Math.random() - 0.5) * 12; // Z
+
+            // Random colors with purple/blue/red tint
+            heroColorArray[i] = Math.random() * 0.5 + 0.3; // R (0.3 to 0.8)
+            heroColorArray[i+1] = Math.random() * 0.2; // G (0 to 0.2)
+            heroColorArray[i+2] = Math.random() * 0.8 + 0.2; // B (0.2 to 1.0, leans purple/blue)
+        }
+        
+        heroParticlesGeometry.setAttribute('position', new THREE.BufferAttribute(heroPosArray, 3));
+        heroParticlesGeometry.setAttribute('color', new THREE.BufferAttribute(heroColorArray, 3)); // Add color attribute
+        
+        const heroParticlesMaterial = new THREE.PointsMaterial({
+            size: 0.03, // Slightly larger particles
+            vertexColors: true, // Use vertex colors
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const heroParticlesMesh = new THREE.Points(heroParticlesGeometry, heroParticlesMaterial);
+        heroScene.add(heroParticlesMesh);
+
+        // Add a subtle light to illuminate particles from a certain angle
+        const pointLight = new THREE.PointLight(0xffffff, 0.5, 100);
+        pointLight.position.set(0, 0, 10);
+        heroScene.add(pointLight);
+
+        // Animation loop for hero canvas
+        function animateHeroCanvas() {
+            requestAnimationFrame(animateHeroCanvas);
+            
+            heroParticlesMesh.rotation.x += 0.0003;
+            heroParticlesMesh.rotation.y += 0.0003;
+            heroParticlesMesh.position.z = Math.sin(Date.now() * 0.0005) * 0.5; // Subtle Z movement
+
+            heroRenderer.render(heroScene, heroCamera);
+        }
+        animateHeroCanvas();
+
+        // --- Three.js Background Animation for Login Section ---
+        const loginCanvas = document.getElementById('login-canvas');
+        const loginRenderer = new THREE.WebGLRenderer({ canvas: loginCanvas, alpha: true, antialias: true });
+        loginRenderer.setSize(window.innerWidth, window.innerHeight);
+
+        const loginScene = new THREE.Scene();
+        const loginCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        loginCamera.position.z = 5;
+
+        // Create a different particle system for login, perhaps with fewer particles and different movement
+        const loginParticlesGeometry = new THREE.BufferGeometry();
+        const loginParticleCount = 800;
+        const loginPosArray = new Float32Array(loginParticleCount * 3);
+        const loginColorArray = new Float32Array(loginParticleCount * 3);
+
+        for(let i = 0; i < loginParticleCount * 3; i += 3) {
+            loginPosArray[i] = (Math.random() - 0.5) * 8;
+            loginPosArray[i+1] = (Math.random() - 0.5) * 8;
+            loginPosArray[i+2] = (Math.random() - 0.5) * 8;
+
+            loginColorArray[i] = Math.random() * 0.2; // R (0 to 0.2)
+            loginColorArray[i+1] = Math.random() * 0.5 + 0.3; // G (0.3 to 0.8)
+            loginColorArray[i+2] = Math.random() * 0.8 + 0.2; // B (0.2 to 1.0, leans green/blue)
+        }
+
+        loginParticlesGeometry.setAttribute('position', new THREE.BufferAttribute(loginPosArray, 3));
+        loginParticlesGeometry.setAttribute('color', new THREE.BufferAttribute(loginColorArray, 3));
+
+        const loginParticlesMaterial = new THREE.PointsMaterial({
+            size: 0.04,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending
+        });
+
+        const loginParticlesMesh = new THREE.Points(loginParticlesGeometry, loginParticlesMaterial);
+        loginScene.add(loginParticlesMesh);
+
+        // Add a different light for login scene
+        const loginPointLight = new THREE.PointLight(0x00ffff, 0.7, 100); // Cyan light
+        loginPointLight.position.set(0, 0, 8);
+        loginScene.add(loginPointLight);
+
+        function animateLoginCanvas() {
+            requestAnimationFrame(animateLoginCanvas);
+            
+            loginParticlesMesh.rotation.x += 0.0004;
+            loginParticlesMesh.rotation.z += 0.0004;
+            loginParticlesMesh.position.y = Math.cos(Date.now() * 0.0007) * 0.3; // Subtle Y movement
+
+            loginRenderer.render(loginScene, loginCamera);
+        }
+        animateLoginCanvas();
+        
+        // --- GSAP Animations ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const tl = gsap.timeline();
+            
+            // Hero section animations
+            tl.to("#logo-path", {
+                strokeDashoffset: 0,
+                duration: 2,
+                ease: "power3.inOut"
+            })
+            .to("#logo-container", {
+                opacity: 1,
+                duration: 0.5
+            }, "-=1.5")
+            .fromTo("#hero-subtitle", {
+                opacity: 0,
+                y: 20
+            }, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                ease: "back.out(1.7)"
+            }, "-=0.5")
+            .fromTo("#join-button", {
+                opacity: 0,
+                y: 20
+            }, {
+                opacity: 1,
+                y: 0,
+                duration: 0.5
+            }, "-=0.3")
+            .fromTo("#tournaments-button", {
+                opacity: 0,
+                y: 20
+            }, {
+                opacity: 1,
+                y: 0,
+                duration: 0.5
+            }, "-=0.4")
+            .fromTo("#counter-section", {
+                opacity: 0,
+                y: 20
+            }, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                onComplete: startCounters
+            }, "-=0.3")
+            .fromTo("#scroll-indicator", {
+                opacity: 0
+            }, {
+                opacity: 1,
+                duration: 0.5
+            });
+
+            // Animate counters with GSAP for smoother effect
+            function startCounters() {
+                const counters = document.querySelectorAll('.counter');
+                counters.forEach(counter => {
+                    const target = +counter.getAttribute('data-target');
+                    gsap.fromTo(counter, 
+                        { innerText: 0 }, 
+                        { 
+                            innerText: target, 
+                            duration: 2, 
+                            ease: "power2.out",
+                            snap: { innerText: 1 }, // Snap to integer values
+                            onUpdate: function() {
+                                counter.innerText = Math.ceil(counter.innerText);
+                            }
+                        }
+                    );
+                });
+            }
+
+            // Function to show login page
+            function showLoginPage() {
+                gsap.to("#hero-section", {
+                    opacity: 0,
+                    y: -100,
+                    duration: 1,
+                    ease: "power2.inOut",
+                    onComplete: () => {
+                        document.getElementById('hero-section').classList.add('hidden');
+                        document.getElementById('login-section').classList.remove('hidden');
+                        gsap.fromTo("#login-section", {
+                            opacity: 0,
+                            y: 100
+                        }, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 1,
+                            ease: "power2.out"
+                        });
+                        // Resize login canvas after showing it
+                        loginRenderer.setSize(window.innerWidth, window.innerHeight);
+                        loginCamera.aspect = window.innerWidth / window.innerHeight;
+                        loginCamera.updateProjectionMatrix();
+                    }
+                });
+            }
+
+            // Event listener for the "Join Now" button to transition to login page
+            document.getElementById('join-button').addEventListener('click', showLoginPage);
+
+            // Handle window resize for both canvases
+            window.addEventListener('resize', () => {
+                heroCamera.aspect = window.innerWidth / window.innerHeight;
+                heroCamera.updateProjectionMatrix();
+                heroRenderer.setSize(window.innerWidth, window.innerHeight);
+
+                loginCamera.aspect = window.innerWidth / window.innerHeight;
+                loginCamera.updateProjectionMatrix();
+                loginRenderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        });
+    </script>
+</body>
+</html>
